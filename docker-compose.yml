@@ -1,0 +1,28 @@
+# MySQL 8.0 with both SQL files loaded automatically on the FIRST start (empty volume).
+# To reload from scratch:  docker compose down -v && docker compose up -d
+services:
+  db:
+    image: mysql:8.0
+    container_name: smartbank-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: smartbank_root
+      TZ: Asia/Karachi
+    ports:
+      - "3307:3306"
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--default-time-zone=+05:00"]
+    volumes:
+      - smartbank-data:/var/lib/mysql
+      # executed in alphabetical order by the image entrypoint
+      - ./database/smartbank.sql:/docker-entrypoint-initdb.d/01-smartbank.sql:ro
+      - ./database/smartbank_auth.sql:/docker-entrypoint-initdb.d/02-smartbank_auth.sql:ro
+    healthcheck:
+      # -h 127.0.0.1 forces TCP, so this only passes once the real server (not the init-time temporary one) is up
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -psmartbank_root --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+volumes:
+  smartbank-data:

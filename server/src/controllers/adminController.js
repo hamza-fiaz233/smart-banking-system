@@ -1,0 +1,12 @@
+const svc = require('../services/adminService');
+exports.dashboard = async (_req, res) => res.json(await svc.dashboard());
+exports.alerts = async (req, res) => res.json({ items: await svc.fraudAlerts(req.query.status) });
+exports.review = async (req, res) => res.json(await svc.reviewAlert(req.params.id, req.body.status));
+exports.loans = async (req, res) => res.json({ items: await svc.loanPortfolio(req.query.status) });
+exports.loan = async (req, res) => res.json(await svc.loanDetail(req.params.id));
+exports.audit = async (req, res) => res.json(await svc.auditLog(req.query));
+exports.zakatRun = async (_req, res) => res.json(await svc.zakatRunAll());
+exports.ratings = async (_req, res) => res.json({ items: await svc.creditRatings() });
+exports.users = async (_req, res) => res.json({ items: await svc.listUsers(), ...(await svc.lookups()) });
+exports.createUser = async (req, res) => res.status(201).json(await svc.createUser(req.body));
+exports.updateUser = async (req, res) => res.json(await svc.updateUser(req.params.id, req.body, req.user.id));

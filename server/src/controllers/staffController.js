@@ -1,0 +1,11 @@
+const svc = require('../services/staffService');
+const { sendProc } = require('./helpers');
+exports.search = async (req, res) => res.json(await svc.searchCustomers(req.query.search, req.query.page, req.query.pageSize));
+exports.customer = async (req, res) => res.json(await svc.customerDetail(req.params.id));
+exports.register = async (req, res) => res.status(201).json(await svc.registerCustomer(req.user, req.body));
+exports.openAccount = async (req, res) => res.status(201).json(await svc.openAccount(req.user, req.body));
+exports.post = async (req, res) => sendProc(res, await svc.postCashTransaction(req.user, req.body));
+exports.account = async (req, res) => res.json(await svc.accountSummary(req.params.id));
+exports.statement = async (req, res) => res.json(await svc.monthlyStatement(req.params.id, req.query.year, req.query.month));
+exports.txns = async (req, res) => res.json(await svc.accountTransactions(req.params.id, req.query.page, req.query.pageSize));
+exports.update = async (req, res) => res.json(await svc.updateCustomer(req.user, req.params.id, req.body));
